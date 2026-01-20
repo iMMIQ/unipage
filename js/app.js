@@ -179,6 +179,28 @@ function createLazyObserver(callback) {
 }
 
 /**
+ * Detect when fonts have loaded and apply fonts-loaded class
+ */
+function initFontLoading() {
+    if ('fonts' in document) {
+        Promise.all([
+            document.fonts.load('400 1em DM Sans'),
+            document.fonts.load('400 1em Space Grotesk')
+        ]).then(() => {
+            document.body.classList.add('fonts-loaded');
+        }).catch(() => {
+            // Fonts failed to load, system fonts will be used
+            document.body.classList.add('fonts-loaded');
+        });
+    } else {
+        // Fallback for browsers without FontFace API
+        window.addEventListener('load', () => {
+            document.body.classList.add('fonts-loaded');
+        });
+    }
+}
+
+/**
  * Initialize the application by loading configurations and rendering UI
  * @async
  * @returns {Promise<void>}
@@ -186,6 +208,9 @@ function createLazyObserver(callback) {
  */
 async function init() {
     try {
+        // Initialize font loading detection
+        initFontLoading();
+
         // Show initial loading state
         showLoadingState();
 

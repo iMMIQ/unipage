@@ -68,14 +68,37 @@ html {
     scroll-behavior: smooth;
 }
 
+/* ============================================
+   Font Loading States
+   ============================================ */
+/* System font fallback while loading */
 body {
-    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background: var(--color-bg);
     color: var(--color-text);
     line-height: 1.6;
     min-height: 100vh;
     overflow-x: hidden;
     position: relative;
+}
+
+/* Apply custom fonts after loading */
+body.fonts-loaded {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Headings always use system font fallback initially */
+h1, h2, h3, .hero-title, .logo {
+    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Prevent layout shift with font-size-adjust */
+.tool-card h3 {
+    font-size-adjust: 0.5;
+}
+
+.category-section h2 {
+    font-size-adjust: 0.5;
 }
 
 /* Background gradient orbs */
