@@ -391,11 +391,15 @@ const ConfigCache = {
 async function fetchConfigWithCache(path, validator) {
     const cacheKey = path.replace(/[^a-z0-9]/gi, '_');
 
+    // Store whether this is categories or plugins based on path
+    const isCategories = path.includes('categories');
+    const cacheDataKey = isCategories ? 'categories' : 'plugins';
+
     // Try cache first
     const cached = ConfigCache.get(cacheKey);
     if (cached) {
-        // Validate cached data
-        const validation = validator({ plugins: cached } || { categories: cached });
+        // Validate cached data - wrap in correct structure
+        const validation = validator({ [cacheDataKey]: cached });
         if (validation.valid) {
             return cached;
         }
