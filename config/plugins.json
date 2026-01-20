@@ -1,1 +1,100 @@
-[]
+{
+  "plugins": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "nameEn": "ChatGPT",
+      "url": "https://chat.openai.com",
+      "categoryId": "chat",
+      "icon": "🤖",
+      "description": "OpenAI的AI对话助手",
+      "descriptionEn": "OpenAI's AI chat assistant",
+      "tags": ["免费", "GPT-4", "对话"],
+      "featured": true
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "nameEn": "Claude",
+      "url": "https://claude.ai",
+      "categoryId": "chat",
+      "icon": "🧠",
+      "description": "Anthropic的AI助手",
+      "descriptionEn": "Anthropic's AI assistant",
+      "tags": ["免费", "长文本", "对话"],
+      "featured": true
+    },
+    {
+      "id": "copilot",
+      "name": "GitHub Copilot",
+      "nameEn": "GitHub Copilot",
+      "url": "https://github.com/features/copilot",
+      "categoryId": "code",
+      "icon": "🐙",
+      "description": "GitHub的AI编程助手",
+      "descriptionEn": "GitHub's AI programming assistant",
+      "tags": ["付费", "代码", "IDE"],
+      "featured": true
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "nameEn": "Cursor",
+      "url": "https://cursor.sh",
+      "categoryId": "code",
+      "icon": "⚡",
+      "description": "AI原生代码编辑器",
+      "descriptionEn": "AI-native code editor",
+      "tags": ["免费", "代码", "编辑器"],
+      "featured": true
+    },
+    {
+      "id": "midjourney",
+      "name": "Midjourney",
+      "nameEn": "Midjourney",
+      "url": "https://www.midjourney.com",
+      "categoryId": "image",
+      "icon": "🖼️",
+      "description": "高质量AI图像生成",
+      "descriptionEn": "High-quality AI image generation",
+      "tags": ["付费", "图像", "艺术"],
+      "featured": true
+    },
+    {
+      "id": "stable-diffusion",
+      "name": "Stable Diffusion",
+      "nameEn": "Stable Diffusion",
+      "url": "https://stability.ai",
+      "categoryId": "image",
+      "icon": "🎭",
+      "description": "开源AI图像生成模型",
+      "descriptionEn": "Open-source AI image generation",
+      "tags": ["开源", "图像", "本地部署"],
+      "featured": false
+    },
+    {
+      "id": "notion-ai",
+      "name": "Notion AI",
+      "nameEn": "Notion AI",
+      "url": "https://www.notion.so/product/ai",
+      "categoryId": "writing",
+      "icon": "📝",
+      "description": "Notion内置AI写作助手",
+      "descriptionEn": "Notion's built-in AI writing assistant",
+      "tags": ["付费", "笔记", "写作"],
+      "featured": false
+    },
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs",
+      "nameEn": "ElevenLabs",
+      "url": "https://elevenlabs.io",
+      "categoryId": "audio",
+      "icon": "🎙️",
+      "description": "AI语音合成与克隆",
+      "descriptionEn": "AI voice synthesis and cloning",
+      "tags": ["免费试用", "语音", "TTS"],
+      "featured": false
+    }
+  ]
+}
