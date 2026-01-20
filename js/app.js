@@ -3,6 +3,30 @@ let categories = [];
 let plugins = [];
 let currentCategory = 'all';
 
+// SVG Icons mapping
+const icons = {
+    // Category icons
+    'all': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`,
+    'sparkles': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z"/><path d="M5 19l.5-1.5L7 17l-1.5-.5L5 15l-.5 1.5L3 17l1.5.5z"/></svg>`,
+    'chat': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+    'code': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+    'image': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+    'writing': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+    'audio': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`,
+    'productivity': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+
+    // External link icon for cards
+    'external': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
+
+    // Default icon
+    'default': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`
+};
+
+// Get icon by key or category
+function getIcon(key) {
+    return icons[key] || icons['default'];
+}
+
 // Initialize application
 async function init() {
     try {
@@ -14,7 +38,6 @@ async function init() {
 
         // Render UI
         renderCategoryNav();
-        renderSearchBox();
         renderTools();
 
         // Setup event listeners
@@ -45,14 +68,30 @@ function renderCategoryNav() {
         id: 'all',
         name: '全部',
         nameEn: 'All',
-        icon: '🌟'
+        icon: 'sparkles'
     }, true);
 
     nav.appendChild(allBtn);
 
+    // Map category icons
+    const iconMap = {
+        'chat': 'chat',
+        'code': 'code',
+        'image': 'image',
+        'writing': 'writing',
+        'audio': 'audio',
+        'productivity': 'productivity'
+    };
+
     // Add category buttons
     categories.forEach(category => {
-        const btn = createCategoryBtn(category, false);
+        const iconKey = iconMap[category.id] || 'sparkles';
+        const btn = createCategoryBtn({
+            id: category.id,
+            name: category.name,
+            nameEn: category.nameEn || category.name,
+            icon: iconKey
+        }, false);
         nav.appendChild(btn);
     });
 }
@@ -62,24 +101,9 @@ function createCategoryBtn(category, isActive) {
     const btn = document.createElement('button');
     btn.className = `category-btn ${isActive ? 'active' : ''}`;
     btn.dataset.categoryId = category.id;
-    btn.innerHTML = `${category.icon} ${category.name}`;
+    btn.innerHTML = `${getIcon(category.icon)} ${category.name}`;
     btn.title = category.nameEn || category.name;
     return btn;
-}
-
-// Render search box
-function renderSearchBox() {
-    const header = document.querySelector('header');
-    const searchContainer = document.createElement('div');
-    searchContainer.className = 'search-container';
-
-    const searchInput = document.createElement('input');
-    searchInput.id = 'search-input';
-    searchInput.type = 'text';
-    searchInput.placeholder = '🔍 搜索AI工具...';
-
-    searchContainer.appendChild(searchInput);
-    header.appendChild(searchContainer);
 }
 
 // Render tools grid
@@ -117,6 +141,15 @@ function renderTools(searchQuery = '') {
 
 // Render tools grouped by category
 function renderByCategory(container, pluginsToRender) {
+    const iconMap = {
+        'chat': 'chat',
+        'code': 'code',
+        'image': 'image',
+        'writing': 'writing',
+        'audio': 'audio',
+        'productivity': 'productivity'
+    };
+
     categories.forEach(category => {
         const categoryPlugins = pluginsToRender.filter(p => p.categoryId === category.id);
 
@@ -126,7 +159,7 @@ function renderByCategory(container, pluginsToRender) {
         section.className = 'category-section';
 
         const title = document.createElement('h2');
-        title.innerHTML = `${category.icon} ${category.name}`;
+        title.innerHTML = `${getIcon(iconMap[category.id] || 'sparkles')} ${category.name}`;
         section.appendChild(title);
 
         const grid = document.createElement('div');
@@ -144,7 +177,7 @@ function renderByCategory(container, pluginsToRender) {
 // Render tools as a flat grid
 function renderGrid(container, pluginsToRender) {
     if (pluginsToRender.length === 0) {
-        container.innerHTML = '<p class="loading">未找到匹配的工具</p>';
+        container.innerHTML = '<p class="loading">No tools found</p>';
         return;
     }
 
@@ -166,9 +199,19 @@ function createToolCard(plugin) {
     card.target = '_blank';
     card.rel = 'noopener noreferrer';
 
+    // Card header with icon
+    const header = document.createElement('div');
+    header.className = 'tool-header';
+
     const icon = document.createElement('div');
     icon.className = 'tool-icon';
-    icon.textContent = plugin.icon || '🔗';
+
+    // Use emoji from config if available (as fallback), or use default icon
+    if (plugin.icon) {
+        icon.innerHTML = `<span>${plugin.icon}</span>`;
+    } else {
+        icon.innerHTML = getIcon('default');
+    }
 
     const info = document.createElement('div');
     info.className = 'tool-info';
@@ -182,11 +225,15 @@ function createToolCard(plugin) {
     info.appendChild(title);
     info.appendChild(desc);
 
+    header.appendChild(icon);
+    header.appendChild(info);
+
+    // Tags
     const tags = document.createElement('div');
     tags.className = 'tool-tags';
 
-    if (plugin.tags) {
-        plugin.tags.forEach(tag => {
+    if (plugin.tags && plugin.tags.length > 0) {
+        plugin.tags.slice(0, 3).forEach(tag => {
             const tagEl = document.createElement('span');
             tagEl.className = 'tool-tag';
             tagEl.textContent = tag;
@@ -194,7 +241,7 @@ function createToolCard(plugin) {
         });
     }
 
-    card.appendChild(icon);
+    card.appendChild(header);
     card.appendChild(info);
     card.appendChild(tags);
 
@@ -205,23 +252,24 @@ function createToolCard(plugin) {
 function setupEventListeners() {
     // Category navigation
     document.getElementById('category-nav').addEventListener('click', (e) => {
-        if (e.target.classList.contains('category-btn')) {
-            // Update active state
-            document.querySelectorAll('.category-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            e.target.classList.add('active');
+        const btn = e.target.closest('.category-btn');
+        if (!btn) return;
 
-            // Update current category
-            currentCategory = e.target.dataset.categoryId;
+        // Update active state
+        document.querySelectorAll('.category-btn').forEach(b => {
+            b.classList.remove('active');
+        });
+        btn.classList.add('active');
 
-            // Re-render tools
-            const searchValue = document.getElementById('search-input').value;
-            renderTools(searchValue);
-        }
+        // Update current category
+        currentCategory = btn.dataset.categoryId;
+
+        // Re-render tools
+        const searchValue = document.getElementById('search-input').value;
+        renderTools(searchValue);
     });
 
-    // Search input
+    // Search input with debounce
     let searchTimeout;
     document.getElementById('search-input').addEventListener('input', (e) => {
         clearTimeout(searchTimeout);
@@ -234,7 +282,7 @@ function setupEventListeners() {
 // Show error message
 function showError(message) {
     const app = document.getElementById('app');
-    app.innerHTML = `<div class="loading">⚠️ ${message}</div>`;
+    app.innerHTML = `<div class="loading">${getIcon('default')} ${message}</div>`;
 }
 
 // Initialize when DOM is ready
