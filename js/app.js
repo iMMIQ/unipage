@@ -84,6 +84,11 @@ function searchPlugins(query) {
     return results;
 }
 
+// Wrap searchPlugins with monitoring
+const monitoredSearch = window.PerformanceMonitor
+    ? PerformanceMonitor.measureSearch(searchPlugins)
+    : searchPlugins;
+
 /**
  * Create a debounced function that delays invoking func until after wait milliseconds
  * @param {Function} func - Function to debounce
@@ -335,8 +340,12 @@ function renderTools(searchQuery = '') {
     const app = document.getElementById('app');
 
     requestAnimationFrame(() => {
-        // Use optimized search
-        let filteredPlugins = searchPlugins(searchQuery);
+        if (window.PerformanceMonitor) {
+            PerformanceMonitor.mark('render_start');
+        }
+
+        // Use optimized search with monitoring
+        let filteredPlugins = monitoredSearch(searchQuery);
 
         // Filter by category
         if (currentCategory !== 'all') {
@@ -350,6 +359,11 @@ function renderTools(searchQuery = '') {
                 renderByCategory(app, filteredPlugins);
             } else {
                 renderGrid(app, filteredPlugins);
+            }
+
+            if (window.PerformanceMonitor) {
+                PerformanceMonitor.mark('render_end');
+                PerformanceMonitor.measure('render', 'unipage_render_start', 'unipage_render_end');
             }
             return;
         }
@@ -368,6 +382,11 @@ function renderTools(searchQuery = '') {
         });
 
         virtualScroll.setItems(filteredPlugins, (plugin) => createToolCard(plugin));
+
+        if (window.PerformanceMonitor) {
+            PerformanceMonitor.mark('render_end');
+            PerformanceMonitor.measure('render', 'unipage_render_start', 'unipage_render_end');
+        }
     });
 }
 
