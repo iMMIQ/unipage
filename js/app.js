@@ -25,6 +25,24 @@ const icons = {
 };
 
 /**
+ * Create a debounced function that delays invoking func until after wait milliseconds
+ * @param {Function} func - Function to debounce
+ * @param {number} wait - Milliseconds to wait
+ * @returns {Function} Debounced function
+ */
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+/**
  * Get SVG icon markup by key
  * @param {string} key - Icon key to retrieve
  * @returns {string} SVG markup string
@@ -324,12 +342,12 @@ function setupEventListeners() {
     });
 
     // Search input with debounce
-    let searchTimeout;
+    const debouncedSearch = debounce((query) => {
+        renderTools(query);
+    }, 300);
+
     document.getElementById('search-input').addEventListener('input', (e) => {
-        clearTimeout(searchTimeout);
-        searchTimeout = setTimeout(() => {
-            renderTools(e.target.value);
-        }, 300);
+        debouncedSearch(e.target.value);
     });
 }
 
