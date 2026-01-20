@@ -59,6 +59,9 @@ function getIcon(key) {
  */
 async function init() {
     try {
+        // Show initial loading state
+        showLoadingState();
+
         // Load configurations with validation
         [categories, plugins] = await Promise.all([
             fetchAndValidateConfig('config/categories.json', validateCategoriesConfig),
@@ -76,6 +79,32 @@ async function init() {
         console.error('Failed to initialize:', error);
         showError('Failed to load configuration. Please check your connection.');
     }
+}
+
+/**
+ * Show skeleton loading state
+ */
+function showLoadingState() {
+    const app = document.getElementById('app');
+    app.innerHTML = '';
+
+    const grid = document.createElement('div');
+    grid.className = 'tools-grid';
+
+    // Create 6 skeleton cards
+    for (let i = 0; i < 6; i++) {
+        const skeleton = document.createElement('div');
+        skeleton.className = 'skeleton-card skeleton';
+        skeleton.innerHTML = `
+            <div class="skeleton-icon skeleton"></div>
+            <div class="skeleton-title skeleton"></div>
+            <div class="skeleton-text skeleton"></div>
+            <div class="skeleton-text skeleton"></div>
+        `;
+        grid.appendChild(skeleton);
+    }
+
+    app.appendChild(grid);
 }
 
 /**
@@ -171,35 +200,40 @@ function createCategoryBtn(category, isActive) {
  * @returns {void}
  */
 function renderTools(searchQuery = '') {
+    // Show loading during render
     const app = document.getElementById('app');
-    app.innerHTML = '';
 
-    // Filter plugins
-    let filteredPlugins = plugins;
+    // For search, use requestAnimationFrame to avoid blocking
+    requestAnimationFrame(() => {
+        app.innerHTML = '';
 
-    // Filter by category
-    if (currentCategory !== 'all') {
-        filteredPlugins = filteredPlugins.filter(p => p.categoryId === currentCategory);
-    }
+        // Filter plugins
+        let filteredPlugins = plugins;
 
-    // Filter by search query
-    if (searchQuery) {
-        const query = searchQuery.toLowerCase();
-        filteredPlugins = filteredPlugins.filter(p =>
-            p.name.toLowerCase().includes(query) ||
-            (p.nameEn && p.nameEn.toLowerCase().includes(query)) ||
-            (p.description && p.description.toLowerCase().includes(query)) ||
-            (p.descriptionEn && p.descriptionEn.toLowerCase().includes(query)) ||
-            (p.tags && p.tags.some(tag => tag.toLowerCase().includes(query)))
-        );
-    }
+        // Filter by category
+        if (currentCategory !== 'all') {
+            filteredPlugins = filteredPlugins.filter(p => p.categoryId === currentCategory);
+        }
 
-    // Group by category if viewing all
-    if (currentCategory === 'all' && !searchQuery) {
-        renderByCategory(app, filteredPlugins);
-    } else {
-        renderGrid(app, filteredPlugins);
-    }
+        // Filter by search query
+        if (searchQuery) {
+            const query = searchQuery.toLowerCase();
+            filteredPlugins = filteredPlugins.filter(p =>
+                p.name.toLowerCase().includes(query) ||
+                (p.nameEn && p.nameEn.toLowerCase().includes(query)) ||
+                (p.description && p.description.toLowerCase().includes(query)) ||
+                (p.descriptionEn && p.descriptionEn.toLowerCase().includes(query)) ||
+                (p.tags && p.tags.some(tag => tag.toLowerCase().includes(query)))
+            );
+        }
+
+        // Group by category if viewing all
+        if (currentCategory === 'all' && !searchQuery) {
+            renderByCategory(app, filteredPlugins);
+        } else {
+            renderGrid(app, filteredPlugins);
+        }
+    });
 }
 
 // Render tools grouped by category
