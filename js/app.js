@@ -6,6 +6,7 @@ let categories = [];
 let plugins = [];
 let currentCategory = 'all';
 let virtualScroll = null;
+let currentLazyObserver = null;
 
 // SVG Icons mapping
 const icons = {
@@ -365,6 +366,12 @@ function renderGrid(container, pluginsToRender) {
     const grid = document.createElement('div');
     grid.className = 'tools-grid';
 
+    // Clean up previous observer to prevent memory leak
+    if (currentLazyObserver) {
+        currentLazyObserver.disconnect();
+        currentLazyObserver = null;
+    }
+
     const lazyObserver = createLazyObserver((card) => {
         const pluginId = card.dataset.pluginId;
         const plugin = plugins.find(p => p.id === pluginId);
@@ -372,6 +379,8 @@ function renderGrid(container, pluginsToRender) {
             renderCardContent(card, plugin);
         }
     });
+
+    currentLazyObserver = lazyObserver;
 
     pluginsToRender.forEach((plugin, index) => {
         // Lazy load cards below the fold
