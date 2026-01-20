@@ -1,1 +1,46 @@
-[]
+{
+  "categories": [
+    {
+      "id": "chat",
+      "name": "对话工具",
+      "nameEn": "Chat Tools",
+      "icon": "💬",
+      "description": "AI聊天对话工具"
+    },
+    {
+      "id": "code",
+      "name": "代码助手",
+      "nameEn": "Code Assistants",
+      "icon": "💻",
+      "description": "编程与代码生成工具"
+    },
+    {
+      "id": "image",
+      "name": "图像生成",
+      "nameEn": "Image Generation",
+      "icon": "🎨",
+      "description": "AI图像与视频生成"
+    },
+    {
+      "id": "writing",
+      "name": "写作辅助",
+      "nameEn": "Writing Tools",
+      "icon": "✍️",
+      "description": "文档与内容创作工具"
+    },
+    {
+      "id": "audio",
+      "name": "音频视频",
+      "nameEn": "Audio & Video",
+      "icon": "🎵",
+      "description": "语音与视频处理工具"
+    },
+    {
+      "id": "productivity",
+      "name": "效率工具",
+      "nameEn": "Productivity",
+      "icon": "⚡",
+      "description": "提升工作效率的AI工具"
+    }
+  ]
+}
