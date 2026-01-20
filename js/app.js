@@ -229,19 +229,10 @@ async function fetchAndValidateConfig(path, validator) {
     return data.categories || data.plugins || data;
 }
 
-// Render category navigation
+// Render category navigation using DocumentFragment for batch DOM operations
 function renderCategoryNav() {
     const nav = document.getElementById('category-nav');
-
-    // Add "All" button
-    const allBtn = createCategoryBtn({
-        id: 'all',
-        name: '全部',
-        nameEn: 'All',
-        icon: 'sparkles'
-    }, true);
-
-    nav.appendChild(allBtn);
+    const fragment = document.createDocumentFragment();
 
     // Map category icons
     const iconMap = {
@@ -253,6 +244,15 @@ function renderCategoryNav() {
         'productivity': 'productivity'
     };
 
+    // Add "All" button
+    const allBtn = createCategoryBtn({
+        id: 'all',
+        name: '全部',
+        nameEn: 'All',
+        icon: 'sparkles'
+    }, true);
+    fragment.appendChild(allBtn);
+
     // Add category buttons
     categories.forEach(category => {
         const iconKey = iconMap[category.id] || 'sparkles';
@@ -262,8 +262,11 @@ function renderCategoryNav() {
             nameEn: category.nameEn || category.name,
             icon: iconKey
         }, false);
-        nav.appendChild(btn);
+        fragment.appendChild(btn);
     });
+
+    // Single DOM operation
+    nav.appendChild(fragment);
 }
 
 // Create category button
@@ -321,7 +324,7 @@ function renderTools(searchQuery = '') {
     });
 }
 
-// Render tools grouped by category
+// Render tools grouped by category using DocumentFragment for batch DOM operations
 function renderByCategory(container, pluginsToRender) {
     const iconMap = {
         'chat': 'chat',
@@ -331,6 +334,9 @@ function renderByCategory(container, pluginsToRender) {
         'audio': 'audio',
         'productivity': 'productivity'
     };
+
+    // Use DocumentFragment for batch DOM operations
+    const fragment = document.createDocumentFragment();
 
     categories.forEach(category => {
         const categoryPlugins = pluginsToRender.filter(p => p.categoryId === category.id);
@@ -347,16 +353,22 @@ function renderByCategory(container, pluginsToRender) {
         const grid = document.createElement('div');
         grid.className = 'tools-grid';
 
+        // Batch card creation
+        const gridFragment = document.createDocumentFragment();
         categoryPlugins.forEach(plugin => {
-            grid.appendChild(createToolCard(plugin));
+            gridFragment.appendChild(createToolCard(plugin));
         });
+        grid.appendChild(gridFragment);
 
         section.appendChild(grid);
-        container.appendChild(section);
+        fragment.appendChild(section);
     });
+
+    // Single DOM operation
+    container.appendChild(fragment);
 }
 
-// Render tools as a flat grid
+// Render tools as a flat grid using DocumentFragment for batch DOM operations
 function renderGrid(container, pluginsToRender) {
     if (pluginsToRender.length === 0) {
         container.innerHTML = '<p class="loading">No tools found</p>';
@@ -382,6 +394,8 @@ function renderGrid(container, pluginsToRender) {
 
     currentLazyObserver = lazyObserver;
 
+    // Use DocumentFragment for batch operations
+    const fragment = document.createDocumentFragment();
     pluginsToRender.forEach((plugin, index) => {
         // Lazy load cards below the fold
         const card = createToolCard(plugin, index > 6);
@@ -391,8 +405,9 @@ function renderGrid(container, pluginsToRender) {
             lazyObserver.observe(card);
         }
 
-        grid.appendChild(card);
+        fragment.appendChild(card);
     });
+    grid.appendChild(fragment);
 
     container.appendChild(grid);
 }
