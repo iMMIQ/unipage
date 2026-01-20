@@ -4,15 +4,20 @@
 
 const PerformanceMonitor = {
     marks: new Map(),
+    _longTaskObserver: null,
 
     /**
      * Mark a performance timestamp
      * @param {string} name - Mark name
      */
     mark(name) {
-        const markName = `unipage_${name}`;
-        performance.mark(markName);
-        this.marks.set(name, { start: performance.now(), markName });
+        try {
+            const markName = `unipage_${name}`;
+            performance.mark(markName);
+            this.marks.set(name, { start: performance.now(), markName });
+        } catch (e) {
+            console.warn(`[Performance] Could not mark ${name}:`, e);
+        }
     },
 
     /**
@@ -25,13 +30,17 @@ const PerformanceMonitor = {
         const measureName = `unipage_${name}`;
         try {
             performance.measure(measureName, startMark, endMark);
-            const entry = performance.getEntriesByName(measureName)[0];
-            console.log(`[Performance] ${name}: ${entry.duration.toFixed(2)}ms`);
-            return entry.duration;
+            const entries = performance.getEntriesByName(measureName);
+            if (entries.length > 0) {
+                const entry = entries[entries.length - 1];
+                console.log(`[Performance] ${name}: ${entry.duration.toFixed(2)}ms`);
+                return entry.duration;
+            }
+            return null;
         } catch (e) {
             console.warn(`[Performance] Failed to measure ${name}:`, e);
+            return null;
         }
-        return 0;
     },
 
     /**
@@ -41,22 +50,31 @@ const PerformanceMonitor = {
         const vitals = {};
 
         // Navigation timing
-        const navTiming = performance.getEntriesByType('navigation')[0];
-        if (navTiming) {
-            vitals.domContentLoaded = navTiming.domContentLoadedEventEnd - navTiming.domContentLoadedEventStart;
-            vitals.loadComplete = navTiming.loadEventEnd - navTiming.loadEventStart;
-            vitals.domInteractive = navTiming.domInteractive - navTiming.fetchStart;
-        }
+        if (performance.getEntriesByType) {
+            const navTimings = performance.getEntriesByType('navigation');
+            const navTiming = navTimings && navTimings[0];
+            if (navTiming) {
+                vitals.domContentLoaded = navTiming.domContentLoadedEventEnd - navTiming.domContentLoadedEventStart;
+                vitals.loadComplete = navTiming.loadEventEnd - navTiming.loadEventStart;
+                vitals.domInteractive = navTiming.domInteractive - navTiming.fetchStart;
+            }
 
-        // Resource timing
-        const resources = performance.getEntriesByType('resource');
-        vitals.resourceCount = resources.length;
-        vitals.totalResourceTime = resources.reduce((sum, r) => sum + r.duration, 0);
+            // Resource timing
+            const resources = performance.getEntriesByType('resource');
+            if (resources) {
+                vitals.resourceCount = resources.length;
+                vitals.totalResourceTime = resources.reduce((sum, r) => sum + r.duration, 0);
+            }
 
-        // Largest Contentful Paint
-        const lcpEntries = performance.getEntriesByType('largest-contentful-paint');
-        if (lcpEntries.length > 0) {
-            vitals.lcp = lcpEntries[lcpEntries.length - 1].startTime;
+            // Largest Contentful Paint
+            try {
+                const lcpEntries = performance.getEntriesByType('largest-contentful-paint');
+                if (lcpEntries && lcpEntries.length > 0) {
+                    vitals.lcp = lcpEntries[lcpEntries.length - 1].startTime;
+                }
+            } catch (e) {
+                // LCP not supported in this browser
+            }
         }
 
         console.log('[Web Vitals]', vitals);
@@ -69,14 +87,14 @@ const PerformanceMonitor = {
     monitorLongTasks() {
         if ('PerformanceObserver' in window) {
             try {
-                const observer = new PerformanceObserver((list) => {
+                this._longTaskObserver = new PerformanceObserver((list) => {
                     list.getEntries().forEach((entry) => {
                         console.warn(`[Long Task] ${entry.duration.toFixed(2)}ms - ${entry.name}`);
                     });
                 });
-                observer.observe({ entryTypes: ['longtask'] });
+                this._longTaskObserver.observe({ entryTypes: ['longtask'] });
             } catch (e) {
-                // Long task not supported
+                console.warn('[Performance] Long task monitoring not supported:', e);
             }
         }
     },
