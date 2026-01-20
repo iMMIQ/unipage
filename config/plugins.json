@@ -95,6 +95,18 @@
       "descriptionEn": "AI voice synthesis and cloning",
       "tags": ["免费试用", "语音", "TTS"],
       "featured": false
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity AI",
+      "nameEn": "Perplexity AI",
+      "url": "https://www.perplexity.ai",
+      "categoryId": "productivity",
+      "icon": "🔮",
+      "description": "AI驱动的搜索引擎",
+      "descriptionEn": "AI-powered search engine",
+      "tags": ["免费", "搜索", "生产力"],
+      "featured": false
     }
   ]
 }
