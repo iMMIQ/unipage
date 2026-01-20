@@ -242,7 +242,6 @@ function createToolCard(plugin) {
     }
 
     card.appendChild(header);
-    card.appendChild(info);
     card.appendChild(tags);
 
     return card;
