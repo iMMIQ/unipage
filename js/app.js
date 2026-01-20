@@ -1,3 +1,5 @@
+import { validateCategoriesConfig, validatePluginsConfig } from './validation.js';
+
 // Configuration cache
 let categories = [];
 let plugins = [];
@@ -35,14 +37,14 @@ function getIcon(key) {
  * Initialize the application by loading configurations and rendering UI
  * @async
  * @returns {Promise<void>}
- * @throws {Error} When configuration files fail to load
+ * @throws {Error} When configuration files fail to load or validate
  */
 async function init() {
     try {
-        // Load configurations
+        // Load configurations with validation
         [categories, plugins] = await Promise.all([
-            fetchConfig('config/categories.json'),
-            fetchConfig('config/plugins.json')
+            fetchAndValidateConfig('config/categories.json', validateCategoriesConfig),
+            fetchAndValidateConfig('config/plugins.json', validatePluginsConfig)
         ]);
 
         // Render UI
@@ -71,6 +73,30 @@ async function fetchConfig(path) {
         throw new Error(`Failed to load ${path}`);
     }
     const data = await response.json();
+    return data.categories || data.plugins || data;
+}
+
+/**
+ * Fetch and validate configuration file
+ * @async
+ * @param {string} path - Path to the configuration file
+ * @param {Function} validator - Validation function to apply
+ * @returns {Promise<Array|Object>} Parsed and validated configuration data
+ * @throws {Error} When fetch fails or validation fails
+ */
+async function fetchAndValidateConfig(path, validator) {
+    const response = await fetch(path);
+    if (!response.ok) {
+        throw new Error(`Failed to load ${path}`);
+    }
+    const data = await response.json();
+    const validation = validator(data);
+
+    if (!validation.valid) {
+        console.error('Configuration validation failed:', validation.errors);
+        throw new Error(`Invalid configuration: ${validation.errors.join('; ')}`);
+    }
+
     return data.categories || data.plugins || data;
 }
 
