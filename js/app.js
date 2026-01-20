@@ -214,10 +214,10 @@ async function init() {
         // Show initial loading state
         showLoadingState();
 
-        // Load configurations with validation
+        // Use cached config
         [categories, plugins] = await Promise.all([
-            fetchAndValidateConfig('config/categories.json', validateCategoriesConfig),
-            fetchAndValidateConfig('config/plugins.json', validatePluginsConfig)
+            fetchConfigWithCache('config/categories.json', validateCategoriesConfig),
+            fetchConfigWithCache('config/plugins.json', validatePluginsConfig)
         ]);
 
         // Build search index
@@ -304,6 +304,123 @@ async function fetchAndValidateConfig(path, validator) {
     }
 
     return data.categories || data.plugins || data;
+}
+
+/**
+ * Cache configuration in localStorage
+ */
+const ConfigCache = {
+    CACHE_KEY_PREFIX: 'unipage_cache_',
+    CACHE_VERSION_KEY: 'unipage_cache_version',
+    CACHE_VERSION: '1',
+    CACHE_DURATION: 1000 * 60 * 60, // 1 hour
+
+    /**
+     * Get cached config
+     * @param {string} key - Cache key
+     * @returns {Object|null} Cached data or null
+     */
+    get(key) {
+        try {
+            const cacheKey = this.CACHE_KEY_PREFIX + key;
+            const cached = localStorage.getItem(cacheKey);
+
+            if (!cached) return null;
+
+            const data = JSON.parse(cached);
+
+            // Check version
+            const version = localStorage.getItem(this.CACHE_VERSION_KEY);
+            if (version !== this.CACHE_VERSION) {
+                this.clear();
+                return null;
+            }
+
+            // Check expiry
+            if (Date.now() - data.timestamp > this.CACHE_DURATION) {
+                localStorage.removeItem(cacheKey);
+                return null;
+            }
+
+            console.log(`[Cache] Hit for ${key}`);
+            return data.value;
+        } catch (e) {
+            console.warn('[Cache] Get failed:', e);
+            return null;
+        }
+    },
+
+    /**
+     * Set cached config
+     * @param {string} key - Cache key
+     * @param {Object} value - Value to cache
+     */
+    set(key, value) {
+        try {
+            const cacheKey = this.CACHE_KEY_PREFIX + key;
+            const data = {
+                value,
+                timestamp: Date.now()
+            };
+
+            localStorage.setItem(cacheKey, JSON.stringify(data));
+            localStorage.setItem(this.CACHE_VERSION_KEY, this.CACHE_VERSION);
+            console.log(`[Cache] Set ${key}`);
+        } catch (e) {
+            console.warn('[Cache] Set failed:', e);
+        }
+    },
+
+    /**
+     * Clear all cache
+     */
+    clear() {
+        Object.keys(localStorage)
+            .filter(key => key.startsWith(this.CACHE_KEY_PREFIX))
+            .forEach(key => localStorage.removeItem(key));
+        localStorage.removeItem(this.CACHE_VERSION_KEY);
+    }
+};
+
+/**
+ * Fetch config with caching
+ * @param {string} path - Config file path
+ * @param {Function} validator - Validation function
+ * @returns {Promise<Array>} Config data
+ */
+async function fetchConfigWithCache(path, validator) {
+    const cacheKey = path.replace(/[^a-z0-9]/gi, '_');
+
+    // Try cache first
+    const cached = ConfigCache.get(cacheKey);
+    if (cached) {
+        // Validate cached data
+        const validation = validator({ plugins: cached } || { categories: cached });
+        if (validation.valid) {
+            return cached;
+        }
+    }
+
+    // Fetch from network
+    const response = await fetch(path);
+    if (!response.ok) {
+        throw new Error(`Failed to load ${path}`);
+    }
+
+    const data = await response.json();
+    const config = data.categories || data.plugins || data;
+
+    // Validate
+    const validation = validator(data);
+    if (!validation.valid) {
+        console.error('Configuration validation failed:', validation.errors);
+        throw new Error(`Invalid configuration: ${validation.errors.join('; ')}`);
+    }
+
+    // Cache the result
+    ConfigCache.set(cacheKey, config);
+
+    return config;
 }
 
 // Render category navigation using DocumentFragment for batch DOM operations
