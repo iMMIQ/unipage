@@ -133,6 +133,9 @@ body {
     right: 0;
     z-index: 100;
     padding: 0 1rem;
+    /* GPU acceleration hints */
+    transform: translateZ(0);
+    backface-visibility: hidden;
 }
 
 .header-content {
@@ -299,6 +302,9 @@ body {
                 color var(--transition-base),
                 border-color var(--transition-base),
                 box-shadow var(--transition-base);
+    /* GPU acceleration hints */
+    transform: translateZ(0);
+    backface-visibility: hidden;
 }
 
 .category-btn:hover {
@@ -338,6 +344,8 @@ body {
    ============================================ */
 .category-section {
     margin-bottom: var(--spacing-2xl);
+    /* CSS containment for performance */
+    contain: layout style;
 }
 
 .category-section h2 {
@@ -366,11 +374,14 @@ body {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: var(--spacing-md);
+    /* CSS containment for performance */
+    contain: layout;
 }
 
 /* ============================================
    Tool Card - Glass Effect
    ============================================ */
+/* Use content-visibility for off-screen content */
 .tool-card {
     display: flex;
     flex-direction: column;
@@ -389,6 +400,12 @@ body {
     cursor: pointer;
     position: relative;
     overflow: hidden;
+    /* Content visibility for performance */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 180px;
+    /* GPU acceleration hints */
+    transform: translateZ(0);
+    backface-visibility: hidden;
 }
 
 .tool-card::before {
@@ -403,9 +420,15 @@ body {
     transition: opacity var(--transition-base);
 }
 
+/* Optimize animated properties */
+.tool-card {
+    will-change: transform;
+}
+
 .tool-card:hover {
     border-color: var(--color-primary);
     box-shadow: var(--glass-shadow);
+    transform: translateY(-2px);
 }
 
 .tool-card:hover::before {
@@ -579,6 +602,17 @@ body {
 
     html {
         scroll-behavior: auto;
+    }
+
+    .tool-card {
+        will-change: auto;
+    }
+}
+
+/* After animation, reset will-change for non-reduced-motion */
+@media (prefers-reduced-motion: no-preference) {
+    .tool-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 }
 
