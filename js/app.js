@@ -103,6 +103,49 @@ function debounce(func, wait) {
 }
 
 /**
+ * Run task during browser idle time
+ * @param {Function} callback - Task to run
+ * @param {Object} options - Options for requestIdleCallback
+ */
+function runWhenIdle(callback, options = {}) {
+    if ('requestIdleCallback' in window) {
+        return window.requestIdleCallback(callback, options);
+    } else {
+        // Fallback for browsers without support
+        return setTimeout(callback, 1);
+    }
+}
+
+/**
+ * Schedule non-critical analytics
+ */
+function scheduleAnalytics() {
+    runWhenIdle(() => {
+        // Track page view when browser is idle
+        if (window.Analytics) {
+            Analytics.trackPageView('home');
+        }
+    });
+}
+
+/**
+ * Schedule preloading of category data
+ */
+function preloadCategoryData() {
+    runWhenIdle(() => {
+        // Preload hover states for category buttons
+        const buttons = document.querySelectorAll('.category-btn');
+        buttons.forEach(btn => {
+            const categoryId = btn.dataset.categoryId;
+            // Simulate pre-warming filter logic
+            if (categoryId !== 'all') {
+                plugins.filter(p => p.categoryId === categoryId);
+            }
+        });
+    }, { timeout: 2000 });
+}
+
+/**
  * Get SVG icon markup by key
  * @param {string} key - Icon key to retrieve
  * @returns {string} SVG markup string
@@ -156,6 +199,10 @@ async function init() {
 
         // Setup event listeners
         setupEventListeners();
+
+        // Non-critical tasks during idle
+        scheduleAnalytics();
+        preloadCategoryData();
 
     } catch (error) {
         console.error('Failed to initialize:', error);
