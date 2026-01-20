@@ -1,9 +1,11 @@
 import { validateCategoriesConfig, validatePluginsConfig } from './validation.js';
+import { VirtualScroll } from './virtual-scroll.js';
 
 // Configuration cache
 let categories = [];
 let plugins = [];
 let currentCategory = 'all';
+let virtualScroll = null;
 
 // SVG Icons mapping
 const icons = {
@@ -271,13 +273,31 @@ function renderTools(searchQuery = '') {
             filteredPlugins = filteredPlugins.filter(p => p.categoryId === currentCategory);
         }
 
-        app.innerHTML = '';
-
-        if (currentCategory === 'all' && !searchQuery) {
-            renderByCategory(app, filteredPlugins);
-        } else {
-            renderGrid(app, filteredPlugins);
+        // For small lists, use regular render
+        if (filteredPlugins.length < 20) {
+            app.innerHTML = '';
+            if (currentCategory === 'all' && !searchQuery) {
+                renderByCategory(app, filteredPlugins);
+            } else {
+                renderGrid(app, filteredPlugins);
+            }
+            return;
         }
+
+        // For large lists, use virtual scroll
+        app.innerHTML = '<div class="virtual-scroll-container"></div>';
+        const container = app.querySelector('.virtual-scroll-container');
+
+        if (virtualScroll) {
+            virtualScroll.destroy();
+        }
+
+        virtualScroll = new VirtualScroll(container, {
+            itemHeight: 180,
+            buffer: 2
+        });
+
+        virtualScroll.setItems(filteredPlugins, (plugin) => createToolCard(plugin));
     });
 }
 

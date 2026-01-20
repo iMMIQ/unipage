@@ -589,3 +589,17 @@ body {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
 }
+
+/* ============================================
+   Virtual Scroll Container
+   ============================================ */
+.virtual-scroll-container {
+    height: calc(100vh - 300px);
+    overflow-y: auto;
+    position: relative;
+}
+
+.virtual-scroll-viewport {
+    position: relative;
+    width: 100%;
+}
