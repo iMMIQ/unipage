@@ -11,6 +11,8 @@ export class VirtualScroll {
         this.visibleStart = 0;
         this.visibleEnd = 0;
         this.scrollTop = 0;
+        this._rafId = null;
+        this._boundScrollHandler = () => this.onScroll();
 
         this.init();
     }
@@ -20,10 +22,11 @@ export class VirtualScroll {
         this.container.style.overflow = 'auto';
 
         this.viewport = document.createElement('div');
+        this.viewport.className = 'virtual-scroll-viewport';
         this.viewport.style.position = 'relative';
         this.container.appendChild(this.viewport);
 
-        this.container.addEventListener('scroll', () => this.onScroll());
+        this.container.addEventListener('scroll', this._boundScrollHandler);
     }
 
     setItems(items, renderItem) {
@@ -34,10 +37,17 @@ export class VirtualScroll {
 
     onScroll() {
         this.scrollTop = this.container.scrollTop;
-        requestAnimationFrame(() => this.update());
+        if (this._rafId) {
+            cancelAnimationFrame(this._rafId);
+        }
+        this._rafId = requestAnimationFrame(() => this.update());
     }
 
     update() {
+        if (!this.container || !this.viewport) {
+            return;
+        }
+
         const containerHeight = this.container.clientHeight;
         const totalHeight = this.items.length * this.itemHeight;
 
@@ -60,6 +70,10 @@ export class VirtualScroll {
     }
 
     renderVisible() {
+        if (!this.renderItem || !this.viewport) {
+            return;
+        }
+
         this.viewport.innerHTML = '';
 
         for (let i = this.visibleStart; i < this.visibleEnd; i++) {
@@ -76,7 +90,16 @@ export class VirtualScroll {
     }
 
     destroy() {
-        this.container.removeEventListener('scroll', this.onScroll);
-        this.viewport.remove();
+        if (this._rafId) {
+            cancelAnimationFrame(this._rafId);
+        }
+        if (this.container && this._boundScrollHandler) {
+            this.container.removeEventListener('scroll', this._boundScrollHandler);
+        }
+        if (this.viewport) {
+            this.viewport.remove();
+        }
+        this.viewport = null;
+        this.container = null;
     }
 }
