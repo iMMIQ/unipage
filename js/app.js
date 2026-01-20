@@ -25,6 +25,63 @@ const icons = {
 };
 
 /**
+ * Build a search index for faster lookups
+ * @param {Array} plugins - Array of plugin objects
+ * @returns {Map} Search index Map
+ */
+function buildSearchIndex(plugins) {
+    const index = new Map();
+
+    plugins.forEach(plugin => {
+        const searchableText = [
+            plugin.name,
+            plugin.nameEn || '',
+            plugin.description || '',
+            plugin.descriptionEn || '',
+            ...(plugin.tags || [])
+        ].join(' ').toLowerCase();
+
+        index.set(plugin.id, {
+            plugin,
+            searchableText
+        });
+    });
+
+    return index;
+}
+
+/**
+ * Optimized search using pre-built index
+ * @param {string} query - Search query
+ * @returns {Array} Filtered plugins
+ */
+function searchPlugins(query) {
+    if (!query || !query.trim()) {
+        return plugins;
+    }
+
+    const terms = query.toLowerCase().trim().split(/\s+/);
+    const results = [];
+
+    for (const [id, data] of window.searchIndex) {
+        let matchesAllTerms = true;
+
+        for (const term of terms) {
+            if (!data.searchableText.includes(term)) {
+                matchesAllTerms = false;
+                break;
+            }
+        }
+
+        if (matchesAllTerms) {
+            results.push(data.plugin);
+        }
+    }
+
+    return results;
+}
+
+/**
  * Create a debounced function that delays invoking func until after wait milliseconds
  * @param {Function} func - Function to debounce
  * @param {number} wait - Milliseconds to wait
@@ -67,6 +124,9 @@ async function init() {
             fetchAndValidateConfig('config/categories.json', validateCategoriesConfig),
             fetchAndValidateConfig('config/plugins.json', validatePluginsConfig)
         ]);
+
+        // Build search index
+        window.searchIndex = buildSearchIndex(plugins);
 
         // Render UI
         renderCategoryNav();
@@ -200,34 +260,19 @@ function createCategoryBtn(category, isActive) {
  * @returns {void}
  */
 function renderTools(searchQuery = '') {
-    // Show loading during render
     const app = document.getElementById('app');
 
-    // For search, use requestAnimationFrame to avoid blocking
     requestAnimationFrame(() => {
-        app.innerHTML = '';
-
-        // Filter plugins
-        let filteredPlugins = plugins;
+        // Use optimized search
+        let filteredPlugins = searchPlugins(searchQuery);
 
         // Filter by category
         if (currentCategory !== 'all') {
             filteredPlugins = filteredPlugins.filter(p => p.categoryId === currentCategory);
         }
 
-        // Filter by search query
-        if (searchQuery) {
-            const query = searchQuery.toLowerCase();
-            filteredPlugins = filteredPlugins.filter(p =>
-                p.name.toLowerCase().includes(query) ||
-                (p.nameEn && p.nameEn.toLowerCase().includes(query)) ||
-                (p.description && p.description.toLowerCase().includes(query)) ||
-                (p.descriptionEn && p.descriptionEn.toLowerCase().includes(query)) ||
-                (p.tags && p.tags.some(tag => tag.toLowerCase().includes(query)))
-            );
-        }
+        app.innerHTML = '';
 
-        // Group by category if viewing all
         if (currentCategory === 'all' && !searchQuery) {
             renderByCategory(app, filteredPlugins);
         } else {
