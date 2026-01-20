@@ -111,6 +111,25 @@ function getIcon(key) {
 }
 
 /**
+ * Create lazy loading observer
+ * @param {Function} callback - Callback when element is visible
+ * @returns {IntersectionObserver}
+ */
+function createLazyObserver(callback) {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                callback(entry.target);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, {
+        rootMargin: '50px'
+    });
+    return observer;
+}
+
+/**
  * Initialize the application by loading configurations and rendering UI
  * @async
  * @returns {Promise<void>}
@@ -346,44 +365,41 @@ function renderGrid(container, pluginsToRender) {
     const grid = document.createElement('div');
     grid.className = 'tools-grid';
 
-    pluginsToRender.forEach(plugin => {
-        grid.appendChild(createToolCard(plugin));
+    const lazyObserver = createLazyObserver((card) => {
+        const pluginId = card.dataset.pluginId;
+        const plugin = plugins.find(p => p.id === pluginId);
+        if (plugin) {
+            renderCardContent(card, plugin);
+        }
+    });
+
+    pluginsToRender.forEach((plugin, index) => {
+        // Lazy load cards below the fold
+        const card = createToolCard(plugin, index > 6);
+        card.dataset.pluginId = plugin.id;
+
+        if (index > 6) {
+            lazyObserver.observe(card);
+        }
+
+        grid.appendChild(card);
     });
 
     container.appendChild(grid);
 }
 
 /**
- * Create a tool card element from plugin data
+ * Render content into a tool card element
+ * @param {HTMLAnchorElement} card - Card element to populate
  * @param {Object} plugin - Plugin configuration object
- * @param {string} plugin.id - Unique plugin identifier
- * @param {string} plugin.name - Plugin display name
- * @param {string} plugin.url - Plugin URL
- * @param {string} [plugin.icon] - Plugin icon (emoji)
- * @param {string} [plugin.description] - Plugin description
- * @param {string[]} [plugin.tags] - Plugin tags
- * @returns {HTMLAnchorElement} Configured tool card element
  */
-function createToolCard(plugin) {
-    const card = document.createElement('a');
-    card.href = plugin.url;
-    card.className = 'tool-card';
-    card.target = '_blank';
-    card.rel = 'noopener noreferrer';
-
-    // Card header with icon
+function renderCardContent(card, plugin) {
     const header = document.createElement('div');
     header.className = 'tool-header';
 
     const icon = document.createElement('div');
     icon.className = 'tool-icon';
-
-    // Use emoji from config if available (as fallback), or use default icon
-    if (plugin.icon) {
-        icon.innerHTML = `<span>${plugin.icon}</span>`;
-    } else {
-        icon.innerHTML = getIcon('default');
-    }
+    icon.innerHTML = plugin.icon ? `<span>${plugin.icon}</span>` : getIcon('default');
 
     const info = document.createElement('div');
     info.className = 'tool-info';
@@ -396,11 +412,9 @@ function createToolCard(plugin) {
 
     info.appendChild(title);
     info.appendChild(desc);
-
     header.appendChild(icon);
     header.appendChild(info);
 
-    // Tags
     const tags = document.createElement('div');
     tags.className = 'tool-tags';
 
@@ -413,8 +427,42 @@ function createToolCard(plugin) {
         });
     }
 
+    card.innerHTML = '';
     card.appendChild(header);
     card.appendChild(tags);
+}
+
+/**
+ * Create a tool card element from plugin data
+ * @param {Object} plugin - Plugin configuration object
+ * @param {string} plugin.id - Unique plugin identifier
+ * @param {string} plugin.name - Plugin display name
+ * @param {string} plugin.url - Plugin URL
+ * @param {string} [plugin.icon] - Plugin icon (emoji)
+ * @param {string} [plugin.description] - Plugin description
+ * @param {string[]} [plugin.tags] - Plugin tags
+ * @param {boolean} [lazy=false] - Whether to render as lazy-loaded skeleton
+ * @returns {HTMLAnchorElement} Configured tool card element
+ */
+function createToolCard(plugin, lazy = false) {
+    const card = document.createElement('a');
+    card.href = plugin.url;
+    card.className = 'tool-card';
+    card.target = '_blank';
+    card.rel = 'noopener noreferrer';
+
+    // Add loading state placeholder
+    if (lazy) {
+        card.innerHTML = `
+            <div class="skeleton-card skeleton">
+                <div class="skeleton-icon skeleton"></div>
+                <div class="skeleton-title skeleton"></div>
+                <div class="skeleton-text skeleton"></div>
+            </div>
+        `;
+    } else {
+        renderCardContent(card, plugin);
+    }
 
     return card;
 }
