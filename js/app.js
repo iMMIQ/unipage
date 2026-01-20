@@ -22,12 +22,21 @@ const icons = {
     'default': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`
 };
 
-// Get icon by key or category
+/**
+ * Get SVG icon markup by key
+ * @param {string} key - Icon key to retrieve
+ * @returns {string} SVG markup string
+ */
 function getIcon(key) {
     return icons[key] || icons['default'];
 }
 
-// Initialize application
+/**
+ * Initialize the application by loading configurations and rendering UI
+ * @async
+ * @returns {Promise<void>}
+ * @throws {Error} When configuration files fail to load
+ */
 async function init() {
     try {
         // Load configurations
@@ -49,7 +58,13 @@ async function init() {
     }
 }
 
-// Fetch configuration file
+/**
+ * Fetch and parse a JSON configuration file
+ * @async
+ * @param {string} path - Path to the configuration file
+ * @returns {Promise<Array|Object>} Parsed configuration data
+ * @throws {Error} When fetch fails or response is not OK
+ */
 async function fetchConfig(path) {
     const response = await fetch(path);
     if (!response.ok) {
@@ -106,7 +121,11 @@ function createCategoryBtn(category, isActive) {
     return btn;
 }
 
-// Render tools grid
+/**
+ * Render tools grid with optional filtering
+ * @param {string} [searchQuery=''] - Optional search query to filter results
+ * @returns {void}
+ */
 function renderTools(searchQuery = '') {
     const app = document.getElementById('app');
     app.innerHTML = '';
@@ -191,7 +210,17 @@ function renderGrid(container, pluginsToRender) {
     container.appendChild(grid);
 }
 
-// Create tool card element
+/**
+ * Create a tool card element from plugin data
+ * @param {Object} plugin - Plugin configuration object
+ * @param {string} plugin.id - Unique plugin identifier
+ * @param {string} plugin.name - Plugin display name
+ * @param {string} plugin.url - Plugin URL
+ * @param {string} [plugin.icon] - Plugin icon (emoji)
+ * @param {string} [plugin.description] - Plugin description
+ * @param {string[]} [plugin.tags] - Plugin tags
+ * @returns {HTMLAnchorElement} Configured tool card element
+ */
 function createToolCard(plugin) {
     const card = document.createElement('a');
     card.href = plugin.url;
