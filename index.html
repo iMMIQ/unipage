@@ -15,33 +15,13 @@ body {
 }
 .page-wrapper {
     min-height: 100vh;
+    display: grid;
+    grid-template-columns: 280px 1fr;
 }
-.glass-header {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(10px);
-    padding: 1rem;
-}
-.hero {
-    text-align: center;
-    padding: 2rem 1rem;
-}
-.hero-title {
-    font-size: 2.5rem;
-    margin-bottom: 0.5rem;
-}
-.search-wrapper {
-    max-width: 500px;
-    margin: 0 auto;
-}
-#search-input {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    border: 1px solid #e5e7eb;
-    border-radius: 0.5rem;
-    font-size: 1rem;
+@media (max-width: 640px) {
+    .page-wrapper {
+        grid-template-columns: 1fr;
+    }
 }
 .skeleton {
     background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
