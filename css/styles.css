@@ -657,11 +657,6 @@ h1, h2, h3, .hero-title, .logo {
         grid-template-columns: 1fr;
     }
 
-    /* Hide old desktop header elements on mobile */
-    .glass-header {
-        display: none;
-    }
-
     .orb-1 {
         width: 250px;
         height: 250px;
