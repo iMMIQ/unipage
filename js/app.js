@@ -425,9 +425,11 @@ async function fetchConfigWithCache(path, validator) {
     return config;
 }
 
-// Render category navigation using DocumentFragment for batch DOM operations
+// Render category navigation in sidebar
 function renderCategoryNav() {
     const nav = document.getElementById('category-nav');
+    if (!nav) return;
+
     const fragment = document.createDocumentFragment();
 
     // Map category icons
@@ -444,7 +446,7 @@ function renderCategoryNav() {
     const allBtn = createCategoryBtn({
         id: 'all',
         name: '全部',
-        nameEn: 'All',
+        nameEn: 'All Tools',
         icon: 'sparkles'
     }, true);
     fragment.appendChild(allBtn);
@@ -461,18 +463,46 @@ function renderCategoryNav() {
         fragment.appendChild(btn);
     });
 
-    // Single DOM operation
     nav.appendChild(fragment);
 }
 
-// Create category button
+// Create sidebar category button
 function createCategoryBtn(category, isActive) {
     const btn = document.createElement('button');
     btn.className = `category-btn ${isActive ? 'active' : ''}`;
     btn.dataset.categoryId = category.id;
-    btn.innerHTML = `${getIcon(category.icon)} ${category.name}`;
+    btn.innerHTML = `${getIcon(category.icon)} <span>${category.name}</span>`;
     btn.title = category.nameEn || category.name;
     return btn;
+}
+
+/**
+ * Toggle sidebar open/closed (mobile)
+ */
+function toggleSidebar(forceState = null) {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+
+    if (!sidebar || !overlay) return;
+
+    const isOpen = forceState !== null ? forceState : !sidebar.classList.contains('open');
+
+    if (isOpen) {
+        sidebar.classList.add('open');
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    } else {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+}
+
+/**
+ * Close sidebar (mobile)
+ */
+function closeSidebar() {
+    toggleSidebar(false);
 }
 
 /**
@@ -681,31 +711,84 @@ function createToolCard(plugin, lazy = false) {
 // Setup event listeners
 function setupEventListeners() {
     // Category navigation
-    document.getElementById('category-nav').addEventListener('click', (e) => {
-        const btn = e.target.closest('.category-btn');
-        if (!btn) return;
+    const categoryNav = document.getElementById('category-nav');
+    if (categoryNav) {
+        categoryNav.addEventListener('click', (e) => {
+            const btn = e.target.closest('.category-btn');
+            if (!btn) return;
 
-        // Update active state
-        document.querySelectorAll('.category-btn').forEach(b => {
-            b.classList.remove('active');
+            // Update active state
+            document.querySelectorAll('.category-btn').forEach(b => {
+                b.classList.remove('active');
+            });
+            btn.classList.add('active');
+
+            // Update current category
+            currentCategory = btn.dataset.categoryId;
+
+            // Re-render tools
+            const searchInput = document.getElementById('search-input');
+            const searchValue = searchInput ? searchInput.value : '';
+            renderTools(searchValue);
+
+            // Close sidebar on mobile after selection
+            if (window.innerWidth < 640) {
+                closeSidebar();
+            }
         });
-        btn.classList.add('active');
-
-        // Update current category
-        currentCategory = btn.dataset.categoryId;
-
-        // Re-render tools
-        const searchValue = document.getElementById('search-input').value;
-        renderTools(searchValue);
-    });
+    }
 
     // Search input with debounce
-    const debouncedSearch = debounce((query) => {
-        renderTools(query);
-    }, 300);
+    const searchInput = document.getElementById('search-input');
+    if (searchInput) {
+        const debouncedSearch = debounce((query) => {
+            renderTools(query);
+        }, 300);
 
-    document.getElementById('search-input').addEventListener('input', (e) => {
-        debouncedSearch(e.target.value);
+        searchInput.addEventListener('input', (e) => {
+            debouncedSearch(e.target.value);
+        });
+    }
+
+    // Sidebar toggle (mobile)
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', () => toggleSidebar());
+    }
+
+    // Sidebar overlay click to close
+    const sidebarOverlay = document.getElementById('sidebar-overlay');
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener('click', () => closeSidebar());
+    }
+
+    // Close sidebar on escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar && sidebar.classList.contains('open')) {
+                closeSidebar();
+            }
+        }
+    });
+
+    // Handle window resize - close sidebar on desktop
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            if (window.innerWidth >= 640) {
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar) {
+                    sidebar.classList.remove('open');
+                }
+                const overlay = document.getElementById('sidebar-overlay');
+                if (overlay) {
+                    overlay.classList.remove('active');
+                }
+                document.body.style.overflow = '';
+            }
+        }, 150);
     });
 }
 
