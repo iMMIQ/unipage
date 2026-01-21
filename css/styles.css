@@ -544,6 +544,55 @@ h1, h2, h3, .hero-title, .logo {
 }
 
 /* ============================================
+   Mobile Sidebar (Collapsible)
+   ============================================ */
+.sidebar-toggle {
+    display: none;
+    position: fixed;
+    top: var(--spacing-md);
+    left: var(--spacing-md);
+    z-index: 101;
+    width: 40px;
+    height: 40px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: var(--glass-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    cursor: pointer;
+    padding: var(--spacing-sm);
+    transition: background-color var(--transition-base);
+}
+
+.sidebar-toggle:hover {
+    background: var(--glass-bg-hover);
+}
+
+.sidebar-toggle:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.sidebar-toggle svg {
+    width: 24px;
+    height: 24px;
+}
+
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 99;
+    opacity: 0;
+    transition: opacity var(--transition-base);
+}
+
+.sidebar-overlay.active {
+    opacity: 1;
+}
+
+/* ============================================
    Responsive Design
    ============================================ */
 @media (max-width: 640px) {
@@ -553,17 +602,45 @@ h1, h2, h3, .hero-title, .logo {
                              "footer";
     }
 
+    /* Mobile sidebar as drawer */
     .sidebar {
-        display: none;
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 280px;
+        max-width: 85vw;
+        transform: translateX(-100%);
+        transition: transform var(--transition-base);
+        z-index: 100;
+        box-shadow: 2px 0 16px rgba(0, 0, 0, 0.1);
     }
 
-    /* Mobile navigation drawer will be added in Task 3 */
-    .category-nav {
-        display: none;
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .sidebar-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sidebar-overlay {
+        display: block;
+    }
+
+    .sidebar-overlay.active {
+        display: block;
+    }
+
+    /* Add padding for toggle button */
+    .main-content {
+        padding-top: 60px;
     }
 
     .hero {
-        padding: var(--spacing-xl) var(--spacing-md) var(--spacing-lg);
+        padding: var(--spacing-lg) var(--spacing-md) var(--spacing-md);
     }
 
     .hero-title {
@@ -576,6 +653,11 @@ h1, h2, h3, .hero-title, .logo {
 
     .tools-grid {
         grid-template-columns: 1fr;
+    }
+
+    /* Hide old desktop header elements on mobile */
+    .glass-header {
+        display: none;
     }
 
     .orb-1 {
