@@ -49,6 +49,9 @@
     --radius-lg: 1rem;
     --radius-xl: 1.5rem;
     --radius-full: 9999px;
+
+    /* Layout */
+    --mobile-header-height: 60px;
 }
 
 /* Dark mode support */
@@ -556,6 +559,7 @@ h1, h2, h3, .hero-title, .logo {
     height: 40px;
     background: var(--glass-bg);
     backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     border: var(--glass-border);
     border-radius: var(--radius-md);
     color: var(--color-text);
@@ -585,11 +589,13 @@ h1, h2, h3, .hero-title, .logo {
     background: rgba(0, 0, 0, 0.5);
     z-index: 99;
     opacity: 0;
+    pointer-events: none;
     transition: opacity var(--transition-base);
 }
 
 .sidebar-overlay.active {
     opacity: 1;
+    pointer-events: auto;
 }
 
 /* ============================================
@@ -630,13 +636,9 @@ h1, h2, h3, .hero-title, .logo {
         display: block;
     }
 
-    .sidebar-overlay.active {
-        display: block;
-    }
-
     /* Add padding for toggle button */
     .main-content {
-        padding-top: 60px;
+        padding-top: var(--mobile-header-height);
     }
 
     .hero {
