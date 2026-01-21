@@ -137,46 +137,41 @@ h1, h2, h3, .hero-title, .logo {
     opacity: 0.3;
 }
 
-/* Page wrapper */
+/* Page wrapper with sidebar */
 .page-wrapper {
     position: relative;
     z-index: 1;
     min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    grid-template-areas: "sidebar main"
+                         "footer footer";
 }
 
 /* ============================================
-   Header - Floating Glass Effect
+   Sidebar Navigation
    ============================================ */
-.glass-header {
+.sidebar {
+    grid-area: sidebar;
     position: sticky;
-    top: 1rem;
-    left: 0;
-    right: 0;
-    z-index: 100;
-    padding: 0 1rem;
-    /* GPU acceleration hints */
-    transform: translateZ(0);
-    backface-visibility: hidden;
-}
-
-.header-content {
-    max-width: 1200px;
-    margin: 0 auto;
+    top: 0;
+    height: 100vh;
     background: var(--glass-bg);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
-    border: var(--glass-border);
-    border-radius: var(--radius-full);
-    padding: var(--spacing-sm) var(--spacing-lg);
+    border-right: var(--glass-border);
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-shadow: var(--glass-shadow);
+    flex-direction: column;
+    padding: var(--spacing-lg);
+    z-index: 50;
+    overflow-y: auto;
 }
 
-.logo {
+.sidebar-header {
+    margin-bottom: var(--spacing-lg);
+}
+
+.sidebar-header .logo {
     display: flex;
     align-items: center;
     gap: var(--spacing-sm);
@@ -186,36 +181,132 @@ h1, h2, h3, .hero-title, .logo {
     color: var(--color-primary);
 }
 
-.logo-icon {
-    width: 28px;
-    height: 28px;
-    color: var(--color-primary);
+.sidebar-search {
+    position: relative;
+    margin-bottom: var(--spacing-lg);
 }
 
-.header-actions {
+.sidebar-search .search-icon {
+    position: absolute;
+    left: var(--spacing-md);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    color: var(--color-text-muted);
+    pointer-events: none;
+}
+
+.sidebar-search input {
+    width: 100%;
+    padding: var(--spacing-sm) var(--spacing-md) var(--spacing-sm) 2.5rem;
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius-md);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    color: var(--color-text);
+    transition: border-color var(--transition-base);
+}
+
+.sidebar-search input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+/* Sidebar Navigation */
+.sidebar-nav {
     display: flex;
-    gap: var(--spacing-sm);
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    flex: 1;
 }
 
-.btn-github {
+.sidebar-nav .category-btn {
     display: flex;
     align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-full);
+    gap: var(--spacing-sm);
+    width: 100%;
+    padding: var(--spacing-md);
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-md);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-text);
+    cursor: pointer;
+    text-align: left;
+    transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+.sidebar-nav .category-btn:hover {
+    background: rgba(37, 99, 235, 0.08);
+}
+
+.sidebar-nav .category-btn.active {
+    background: var(--color-primary);
+    color: white;
+}
+
+.sidebar-nav .category-btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.sidebar-nav .category-btn svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: var(--spacing-md);
+    border-top: 1px solid rgba(37, 99, 235, 0.1);
+}
+
+.sidebar-footer .btn-github {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md);
     background: rgba(37, 99, 235, 0.1);
+    border-radius: var(--radius-md);
     color: var(--color-primary);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
     transition: background-color var(--transition-base);
 }
 
-.btn-github:hover {
+.sidebar-footer .btn-github:hover {
     background: rgba(37, 99, 235, 0.2);
 }
 
-.btn-github:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
+.sidebar-footer .btn-github svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Main content area */
+.main-content {
+    grid-area: main;
+    min-height: 100vh;
+}
+
+/* Update footer grid area */
+.glass-footer {
+    grid-area: footer;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-top: var(--glass-border);
+    padding: var(--spacing-lg);
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
 }
 
 /* ============================================
@@ -223,7 +314,7 @@ h1, h2, h3, .hero-title, .logo {
    ============================================ */
 .hero {
     text-align: center;
-    padding: var(--spacing-2xl) var(--spacing-md) var(--spacing-xl);
+    padding: var(--spacing-xl) var(--spacing-md) var(--spacing-lg);
     max-width: 800px;
     margin: 0 auto;
 }
@@ -247,108 +338,11 @@ h1, h2, h3, .hero-title, .logo {
 }
 
 /* ============================================
-   Search Box - Glass Style
-   ============================================ */
-.search-wrapper {
-    position: relative;
-    max-width: 500px;
-    margin: 0 auto var(--spacing-xl);
-}
-
-.search-icon {
-    position: absolute;
-    left: var(--spacing-lg);
-    top: 50%;
-    transform: translateY(-50%);
-    width: 20px;
-    height: 20px;
-    color: var(--color-text-muted);
-    pointer-events: none;
-}
-
-#search-input {
-    width: 100%;
-    padding: var(--spacing-md) var(--spacing-lg) var(--spacing-md) 3rem;
-    background: var(--glass-bg);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border: var(--glass-border);
-    border-radius: var(--radius-full);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 1rem;
-    color: var(--color-text);
-    transition: border-color var(--transition-base), box-shadow var(--transition-base);
-}
-
-#search-input::placeholder {
-    color: var(--color-text-muted);
-}
-
-#search-input:focus {
-    outline: none;
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-}
-
-#search-input:focus-visible {
-    outline: none;
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-}
-
-/* ============================================
    Category Navigation
    ============================================ */
+/* Hide old category-nav styles */
 .category-nav {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: var(--spacing-sm);
-}
-
-.category-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-xs);
-    padding: var(--spacing-sm) var(--spacing-md);
-    background: var(--glass-bg);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border: var(--glass-border);
-    border-radius: var(--radius-full);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--color-text);
-    cursor: pointer;
-    transition: background-color var(--transition-base),
-                color var(--transition-base),
-                border-color var(--transition-base),
-                box-shadow var(--transition-base);
-    /* GPU acceleration hints */
-    transform: translateZ(0);
-    backface-visibility: hidden;
-}
-
-.category-btn:hover {
-    background: var(--glass-bg-hover);
-    border-color: var(--color-primary);
-}
-
-.category-btn:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
-}
-
-.category-btn.active {
-    background: var(--color-primary);
-    color: white;
-    border-color: var(--color-primary);
-}
-
-.category-btn svg {
-    width: 18px;
-    height: 18px;
+    display: none;
 }
 
 /* ============================================
@@ -540,33 +534,22 @@ h1, h2, h3, .hero-title, .logo {
 }
 
 /* ============================================
-   Footer - Glass Effect
-   ============================================ */
-.glass-footer {
-    background: var(--glass-bg);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border-top: var(--glass-border);
-    padding: var(--spacing-lg);
-    text-align: center;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-}
-
-/* ============================================
    Responsive Design
    ============================================ */
 @media (max-width: 640px) {
-    .glass-header {
-        top: var(--spacing-sm);
+    .page-wrapper {
+        grid-template-columns: 1fr;
+        grid-template-areas: "main"
+                             "footer";
     }
 
-    .header-content {
-        padding: var(--spacing-sm) var(--spacing-md);
-    }
-
-    .logo span {
+    .sidebar {
         display: none;
+    }
+
+    /* Show category nav on mobile */
+    .category-nav {
+        display: flex;
     }
 
     .hero {
